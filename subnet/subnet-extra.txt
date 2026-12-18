@@ -1,0 +1,38 @@
+# Persistent subnet blacklist (CIDR, one per line, # = comment).
+#
+# Why this file exists: ss_subnet_black is rebuilt from scratch on every
+# timer tick (15 min) from the last LOOKBACK window of journal entries.
+# That makes bans self-expiring in a way that is easy to miss -- after a
+# reboot, or during any quiet hour, previously confirmed attacker
+# networks silently drop out of the set because nothing re-triggers
+# them. Confirmed /16s listed here are re-added on every tick, exactly
+# like the permanent per-IP list, so they survive reboots and quiet
+# periods.
+#
+# These were derived from 7 days of handshake failures (>=3 distinct
+# IPs and >=3 failures inside the prefix), then reviewed by hand.
+# Aggregation granularity is /16 (see PREFIX in ss-subnet-watch.sh).
+
+# 185.247.0.0/16  -- 9 distinct IPs / 7d, rotating scanner
+185.247.0.0/16
+
+# 195.96.0.0/16   -- 16 distinct IPs / 7d, heaviest offender
+195.96.0.0/16
+
+# 87.236.0.0/16   -- 12 distinct IPs / 7d
+87.236.0.0/16
+
+# 69.5.0.0/16     -- AS25369 (Hydra) hosting range; also covered by the
+#                    dedicated ss_as25369 set. Kept here as a second line
+#                    of defence in case the AS script is ever removed.
+69.5.0.0/16
+
+# 66.132.0.0/16   -- Azure; rotated across .159/.172/.186/.195 so /24
+#                    aggregation never fired. Banning /16 caught it all.
+66.132.0.0/16
+
+# 64.227.0.0/16   -- DigitalOcean; also inside ss_as14061.
+64.227.0.0/16
+
+# 195.184.0.0/16  -- 4 distinct IPs / 7d
+195.184.0.0/16

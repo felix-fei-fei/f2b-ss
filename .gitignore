@@ -1,0 +1,7 @@
+# 运行时产物
+*.log
+ss-ban-report.txt
+# 密钥永不入库
+.ssh/
+id_*
+*.pem
