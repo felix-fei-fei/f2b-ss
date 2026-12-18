@@ -20,8 +20,8 @@ bantime   = 1d
 bantime.increment = true
 bantime.factor    = 4
 bantime.maxtime   = 1w
-port      = 50000
-action    = iptables-multiport[name=ss-server, port=50000, protocol=tcp]
+port      = 8388
+action    = iptables-multiport[name=ss-server, port=8388, protocol=tcp]
 
 # Never ban these; add your own fixed client IPs to avoid self-lockout.
 # (live file additionally carries 111.46.9.44, added via whitelist-ip.sh)
@@ -29,4 +29,4 @@ ignoreip  = 127.0.0.1/8 ::1
 
 # Ban source: journald records of the unit (see filter for journalmatch).
 # jail-level journalmatch overrides the filter one, kept identical on purpose.
-journalmatch = _COMM=ss-server _SYSTEMD_UNIT=shadowsocks-libev.service
+journalmatch = _COMM=ssserver _SYSTEMD_UNIT=ssserver.service
