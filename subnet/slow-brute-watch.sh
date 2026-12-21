@@ -39,6 +39,14 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
+# Create the set ourselves: after a reboot every ipset is gone, and this
+# layer runs BEFORE ss-subnet-watch.sh (which also creates it). Without
+# this line the first post-reboot tick died silently at the final
+# `count=$(ipset list ...)` (pipefail + set -e), and systemd then
+# starved ss-subnet-watch -- deadlocking every tick and leaving the
+# static /16s unrestored. Observed 2026-12-19..21 after the reboot.
+ipset create "$SET_BLACK" hash:net family inet hashsize 1024 maxelem 65536 timeout 604800 -exist
+
 # ---- 1. cumulative count over the window -------------------------------
 hits=$(journalctl -u "$JOURNAL_UNIT" --since "-$LOOKBACK" --no-pager 2>/dev/null | \
 python3 -c '

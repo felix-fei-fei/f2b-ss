@@ -25,7 +25,9 @@ fi
 echo "==> 3/3 Wiring into the timer (sed insert, keeps all other lines)"
 if ! grep -q "slow-brute-watch.sh" "$SERVICE" 2>/dev/null; then
     cp "$SERVICE" "/root/ss-subnet-watch.service.bak.$(date +%s)"
-    sed -i "s|^ExecStart=/usr/local/sbin/ss-subnet-watch.sh|ExecStart=/usr/local/sbin/slow-brute-watch.sh\nExecStart=/usr/local/sbin/ss-subnet-watch.sh|" "$SERVICE"
+    # '-' prefix: if this layer fails, later layers (notably
+    # ss-subnet-watch.sh, which creates ss_subnet_black) still run.
+    sed -i "s|^ExecStart=/usr/local/sbin/ss-subnet-watch.sh|ExecStart=-/usr/local/sbin/slow-brute-watch.sh\nExecStart=/usr/local/sbin/ss-subnet-watch.sh|" "$SERVICE"
     systemctl daemon-reload
     echo "    + added"
 else

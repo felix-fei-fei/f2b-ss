@@ -3,11 +3,15 @@
 # Log source: journald (ss-server runs as a systemd service without -f).
 # Blocking: iptables-multiport on the ss-server port (50000 on this host).
 #
-# Aggressive policy (tightened 2026-11-19): 2 failures within 10 minutes
-# -> ban 1 day, repeat offenders escalate x4 up to 1 week.
+# Policy timeline:
+#   2026-11-19: maxretry 3 -> 2 (slow brute-forcers caught on 2nd failure)
+#   2026-12-21: bantime 1d -> 90d, maxtime 1w -> 90d (operator decision:
+#               bans never expire; unban events gone. The real permanence
+#               was always ss_perm_black via ss-permban.sh, this just stops
+#               the f2b-side churn.)
 # NOTE: every fail2ban ban is auto-promoted to ss_perm_black by
 # ss-permban.sh, so 2 bad-password attempts from an unrecognised device
-# now mean a PERMANENT block. Keep real clients in ignoreip AND
+# mean a PERMANENT block. Keep real clients in ignoreip AND
 # ss_subnet_white to avoid self-lockout.
 
 [ss-server]
@@ -16,17 +20,18 @@ backend   = systemd
 filter    = ss-server
 maxretry  = 2
 findtime  = 10m
-bantime   = 1d
+bantime   = 7776000
 bantime.increment = true
 bantime.factor    = 4
-bantime.maxtime   = 1w
-port      = 8388
-action    = iptables-multiport[name=ss-server, port=8388, protocol=tcp]
+bantime.maxtime   = 7776000
+port      = 50000
+action    = iptables-multiport[name=ss-server, port=50000, protocol=tcp]
 
 # Never ban these; add your own fixed client IPs to avoid self-lockout.
-# (live file additionally carries 111.46.9.44, added via whitelist-ip.sh)
+# (live file additionally carries 111.46.9.44 and 61.171.243.177,
+#  added via whitelist-ip.sh)
 ignoreip  = 127.0.0.1/8 ::1
 
 # Ban source: journald records of the unit (see filter for journalmatch).
 # jail-level journalmatch overrides the filter one, kept identical on purpose.
-journalmatch = _COMM=ssserver _SYSTEMD_UNIT=ssserver.service
+journalmatch = _COMM=ss-server _SYSTEMD_UNIT=shadowsocks-libev.service
