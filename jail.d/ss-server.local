@@ -25,7 +25,7 @@ bantime.increment = true
 bantime.factor    = 4
 bantime.maxtime   = 7776000
 port      = 50000
-action    = iptables-multiport[name=ss-server, port=50000, protocol=tcp]
+action    = iptables-allports[name=ss-server, blocktype=DROP]
 
 # Never ban these; add your own fixed client IPs to avoid self-lockout.
 # (live file additionally carries 111.46.9.44 and 61.171.243.177,
